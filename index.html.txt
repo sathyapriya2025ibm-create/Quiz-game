@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Game</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+      width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: block;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      outline: none;
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #fff;
+      color: #333;
+    }
+
+    #next-btn {
+      background: #4CAF50;
+      color: #fff;
+      margin-top: 15px;
+      display: none;
+    }
+
+    #score {
+      font-size: 22px;
+      margin-top: 20px;
+    }
+
+    .correct {
+      background-color: #4CAF50 !important;
+      color: #fff;
+    }
+
+    .incorrect {
+      background-color: #e74c3c !important;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Simple Quiz Game</h1>
+    <div class="question" id="question">Question text</div>
+    <div id="answer-buttons">
+      <!-- Buttons will be created dynamically -->
+    </div>
+    <button id="next-btn">Next</button>
+    <div id="score"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Which language is used for web apps?",
+        answers: [
+          { text: "Python", correct: false },
+          { text: "JavaScript", correct: true },
+          { text: "C++", correct: false },
+          { text: "Java", correct: false }
+        ]
+      },
+      {
+        question: "What does CSS stand for?",
+        answers: [
+          { text: "Computer Style Sheet", correct: false },
+          { text: "Creative Style System", correct: false },
+          { text: "Cascading Style Sheets", correct: true },
+          { text: "Colorful Style Syntax", correct: false }
+        ]
+      },
+      {
+        question: "HTML stands for?",
+        answers: [
+          { text: "HyperText Markup Language", correct: true },
+          { text: "Hyper Tool Markup Language", correct: false },
+          { text: "Home Tool Markup Language", correct: false },
+          { text: "Hyperlinks and Text Marking Language", correct: false }
+        ]
+      },
+      {
+        question: "Which company developed JavaScript?",
+        answers: [
+          { text: "Netscape", correct: true },
+          { text: "Microsoft", correct: false },
+          { text: "Google", correct: false },
+          { text: "Apple", correct: false }
+        ]
+      }
+    ];
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const scoreContainer = document.getElementById("score");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      nextButton.innerHTML = "Next";
+      scoreContainer.innerHTML = "";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      resetState();
+      let currentQuestion = questions[currentQuestionIndex];
+      let questionNo = currentQuestionIndex + 1;
+      questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+        answerButtons.appendChild(button);
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+      });
+    }
+
+    function resetState() {
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        score++;
+      } else {
+        selectedBtn.classList.add("incorrect");
+      }
+
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+        button.disabled = true;
+      });
+
+      nextButton.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      questionElement.innerHTML = "Quiz Completed!";
+      scoreContainer.innerHTML = `🎉 Your Score: ${score} / ${questions.length}`;
+      nextButton.innerHTML = "Play Again";
+      nextButton.style.display = "block";
+    }
+
+    function handleNextButton() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+      } else {
+        startQuiz();
+      }
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>
